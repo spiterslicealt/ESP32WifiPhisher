@@ -1,0 +1,33 @@
+name: ESP32WifiPhisher-C5
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-envs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python + PlatformIO
+        run: |
+          python3 -m pip install --upgrade pip
+          pip3 install platformio
+
+      - name: Build esp32c5 environment
+        run: platformio run -e esp32c5
+
+      - name: Build nm-cyd-c5 environment
+        run: platformio run -e nm-cyd-c5
+
+      - name: Upload merged binary artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nm-cyd-c5-merged-bin
+          path: ./ESP32WifiPhisher/dist/nm-cyd-c5-merged.bin
